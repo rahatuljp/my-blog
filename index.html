@@ -9,7 +9,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Poppins',sans-serif;background:#0f172a;color:#f1f5f9}
-nav{background:#020617;padding:15px;text-align:center;position:sticky;top:0}
+nav{background:#020617;padding:15px;text-align:center;position:sticky;top:0;z-index:50}
 nav a{color:#f1f5f9;margin:0 20px;text-decoration:none;font-weight:500}
 nav a:hover{color:#38bdf8}
 header{padding:100px 20px;text-align:center;background:linear-gradient(135deg,#0f172a,#1e293b)}
@@ -21,105 +21,276 @@ input,textarea{width:100%;padding:10px;margin:10px 0;border-radius:8px;border:no
 footer{text-align:center;padding:30px;background:#020617;margin-top:60px}
 .admin-panel{display:none}
 .post{background:#334155;padding:15px;border-radius:10px;margin-top:10px}
+
+/* ===== Facebook-style Login Overlay ===== */
+#loginOverlay{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  padding:20px;
+}
+.login-box{
+  background:#ffffff;
+  width:100%;
+  max-width:400px;
+  border-radius:12px;
+  padding:30px 28px 25px;
+  box-shadow:0 12px 40px rgba(0,0,0,0.35);
+  text-align:center;
+}
+.login-box h2{
+  color:#1c1e21;
+  font-size:1.7rem;
+  margin-bottom:6px;
+  font-weight:700;
+}
+.login-box .subtitle{
+  color:#606770;
+  font-size:0.95rem;
+  margin-bottom:22px;
+}
+.login-box input{
+  width:100%;
+  padding:14px 16px;
+  margin:8px 0;
+  border:1px solid #dddfe2;
+  border-radius:8px;
+  font-size:1rem;
+  background:#f5f6f7;
+  color:#1c1e21;
+  outline:none;
+  transition:border 0.2s;
+}
+.login-box input:focus{
+  border-color:#1877f2;
+  background:#fff;
+  box-shadow:0 0 0 2px rgba(24,119,242,0.2);
+}
+.login-btn{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  background:#1877f2;
+  color:white;
+  border:none;
+  border-radius:8px;
+  font-size:1.1rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background 0.2s;
+}
+.login-btn:hover{background:#166fe5}
+.login-box .forgot{
+  display:block;
+  margin:16px 0 12px;
+  color:#1877f2;
+  font-size:0.9rem;
+  text-decoration:none;
+}
+.login-box .forgot:hover{text-decoration:underline}
+.divider{
+  border-top:1px solid #dadde1;
+  margin:18px 0;
+}
+.create-btn{
+  background:#42b72a;
+  color:white;
+  border:none;
+  padding:12px 20px;
+  border-radius:8px;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background 0.2s;
+}
+.create-btn:hover{background:#36a420}
+.error-msg{
+  color:#e41e3f;
+  font-size:0.9rem;
+  margin-top:10px;
+  display:none;
+}
+.logout-btn{
+  position:fixed;
+  top:12px;
+  right:18px;
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:7px 14px;
+  border-radius:6px;
+  font-size:0.85rem;
+  font-weight:600;
+  cursor:pointer;
+  z-index:60;
+  display:none;
+}
+.logout-btn:hover{background:#dc2626}
 </style>
 </head>
 <body>
 
+<!-- ===== Login Overlay (Facebook style) ===== -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <h2>My Developer Blog</h2>
+    <p class="subtitle">Log in to continue</p>
+
+    <input type="text" id="loginId" placeholder="Email or ID" autocomplete="username">
+    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+
+    <button class="login-btn" onclick="handleLogin()">Log In</button>
+    <div class="error-msg" id="errorMsg">Wrong ID or password. Try again.</div>
+
+    <a href="#" class="forgot" onclick="alert('Password reset is not available yet.'); return false;">Forgot password?</a>
+
+    <div class="divider"></div>
+    <button class="create-btn" onclick="alert('Account creation is not available yet.');">Create New Account</button>
+  </div>
+</div>
+
+<!-- Logout button (visible after login) -->
+<button class="logout-btn" id="logoutBtn" onclick="handleLogout()">Logout</button>
+
 <nav>
-<a href="#home">Home</a>
-<a href="#portfolio">Portfolio</a>
-<a href="#blog">Blog</a>
-<a href="#admin">Admin</a>
+  <a href="#home">Home</a>
+  <a href="#portfolio">Portfolio</a>
+  <a href="#blog">Blog</a>
+  <a href="#admin">Admin</a>
 </nav>
 
 <header id="home">
-<h1>My Developer Portfolio & Blog</h1>
-<p> Learning • Tech • Personal Growth</p>
+  <h1>My Developer Portfolio & Blog</h1>
+  <p>Learning • Tech • Personal Growth</p>
 </header>
 
 <section id="portfolio">
-<h2>Portfolio</h2>
-<div class="card">
-<h3>🌐 One word</h3>
-<p>I’m passionate about building and improving digital experiences. I enjoy trying new ideas and turning them into practical solutions. This homepage is my first step, and I’m continuously learning and growing.<br>
-My goal is simple: move forward with confidence, work hard, and create something meaningful.</p>
-</div>
-<div class="card">
-<h3>📘 Japanese Study Tracker</h3>
-<p>Organized JLPT grammar, vocabulary, and kanji system.</p>
-
-<div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
-    <a href="material.html" target="_blank"><button>hiragana<br>katakana</button></a>
-     <a href="JLPT-N5-Vocabulary-Lessons-1-25.html" target="_blank"><button>Vocabulary</button></a>
+  <h2>Portfolio</h2>
+  <div class="card">
+    <h3>🌐 One word</h3>
+    <p>I’m passionate about building and improving digital experiences. I enjoy trying new ideas and turning them into practical solutions. This homepage is my first step, and I’m continuously learning and growing.<br>
+    My goal is simple: move forward with confidence, work hard, and create something meaningful.</p>
+  </div>
+  <div class="card">
+    <h3>📘 Japanese Study Tracker</h3>
+    <p>Organized JLPT grammar, vocabulary, and kanji system.</p>
+    <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="material.html" target="_blank"><button>hiragana<br>katakana</button></a>
+      <a href="JLPT-N5-Vocabulary-Lessons-1-25.html" target="_blank"><button>Vocabulary</button></a>
       <a href="Lesson 1.html" target="_blank"><button>Grammar</button></a>
-       <a href="kanji.html" target="_blank"><button>Kanji</button></a>
-        <a href="Listening Lesson 1.html" target="_blank"><button>Listening</button></a>
-         <a href="mocktest.html" target="_blank"><button>Mock Test</button></a>
-</div>
-
-</div>
-    <div class="card">
-<h3>📘 IELTS Study Tracker</h3>
-<p>Organized reading, vocabulary, and listening system.</p>
-
-<div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
-    <a href="IELTS-Reading-Full-Test-1.html" target="_blank"><button>reading</button></a>
-     <a href="English_Vocabulary.html" target="_blank"><button>Vocabulary</button></a>
-        <a href="IELTS_Listening_Mock_Test_1.html" target="_blank"><button>Listening</button></a>
-         <a href="Mock_Test_1.html" target="_blank"><button>Mock Test</button></a>
-</div>
-
-</div>
+      <a href="kanji.html" target="_blank"><button>Kanji</button></a>
+      <a href="Listening Lesson 1.html" target="_blank"><button>Listening</button></a>
+      <a href="mocktest.html" target="_blank"><button>Mock Test</button></a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📘 IELTS Study Tracker</h3>
+    <p>Organized reading, vocabulary, and listening system.</p>
+    <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="IELTS-Reading-Full-Test-1.html" target="_blank"><button>reading</button></a>
+      <a href="English_Vocabulary.html" target="_blank"><button>Vocabulary</button></a>
+      <a href="mocktest.html" target="_blank"><button>Listening</button></a>
+      <a href="Mock_Test_1.html" target="_blank"><button>Mock Test</button></a>
+    </div>
+  </div>
 </section>
 
 <section id="blog">
-<h2>Blog Posts</h2>
-<div id="posts"></div>
+  <h2>Blog Posts</h2>
+  <div id="posts"></div>
 </section>
 
 <section id="admin">
-<h2>Admin Panel</h2>
-<div class="card">
-<button onclick="toggleAdmin()">Toggle Admin Panel</button>
-<div class="admin-panel" id="adminPanel">
-<h3>Add New Post</h3>
-<input type="text" id="postTitle" placeholder="Post Title">
-<textarea id="postContent" rows="5" placeholder="Post Content"></textarea>
-<button onclick="addPost()">Publish Post</button>
-</div>
-</div>
+  <h2>Admin Panel</h2>
+  <div class="card">
+    <button onclick="toggleAdmin()">Toggle Admin Panel</button>
+    <div class="admin-panel" id="adminPanel">
+      <h3>Add New Post</h3>
+      <input type="text" id="postTitle" placeholder="Post Title">
+      <textarea id="postContent" rows="5" placeholder="Post Content"></textarea>
+      <button onclick="addPost()">Publish Post</button>
+    </div>
+  </div>
 </section>
 
 <footer>
-<p>© 2026 My Developer Blog • Advanced Version</p>
+  <p>© 2026 My Developer Blog • Advanced Version</p>
 </footer>
 
 <script>
-function toggleAdmin(){
-const panel=document.getElementById('adminPanel');
-panel.style.display=panel.style.display==='block'?'none':'block';
+/* ========== LOGIN SYSTEM ========== */
+const VALID_ID = "visitor";        // change this if you want
+const VALID_PASSWORD = "1234";     // change this if you want
+
+function handleLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+
+  if (id === VALID_ID && pass === VALID_PASSWORD) {
+    localStorage.setItem('isLoggedIn', 'true');
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('logoutBtn').style.display = 'block';
+    document.getElementById('errorMsg').style.display = 'none';
+  } else {
+    document.getElementById('errorMsg').style.display = 'block';
+  }
 }
 
-function addPost(){
-const title=document.getElementById('postTitle').value;
-const content=document.getElementById('postContent').value;
-if(title && content){
-let posts=JSON.parse(localStorage.getItem('blogPosts'))||[];
-posts.unshift({title,content,date:new Date().toLocaleDateString()});
-localStorage.setItem('blogPosts',JSON.stringify(posts));
-renderPosts();
-document.getElementById('postTitle').value='';
-document.getElementById('postContent').value='';
-}
+function handleLogout() {
+  localStorage.removeItem('isLoggedIn');
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('errorMsg').style.display = 'none';
 }
 
-function renderPosts(){
-const container=document.getElementById('posts');
-let posts=JSON.parse(localStorage.getItem('blogPosts'))||[];
-container.innerHTML='';
-posts.forEach(post=>{
-container.innerHTML+=`<div class="post"><h3>${post.title}</h3><small>${post.date}</small><p>${post.content}</p></div>`;
+// Check login status on page load
+window.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('isLoggedIn') === 'true') {
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('logoutBtn').style.display = 'block';
+  }
 });
+
+// Allow Enter key to login
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && document.getElementById('loginOverlay').style.display !== 'none') {
+    handleLogin();
+  }
+});
+
+/* ========== ORIGINAL BLOG FUNCTIONS ========== */
+function toggleAdmin() {
+  const panel = document.getElementById('adminPanel');
+  panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+}
+
+function addPost() {
+  const title = document.getElementById('postTitle').value;
+  const content = document.getElementById('postContent').value;
+  if (title && content) {
+    let posts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+    posts.unshift({ title, content, date: new Date().toLocaleDateString() });
+    localStorage.setItem('blogPosts', JSON.stringify(posts));
+    renderPosts();
+    document.getElementById('postTitle').value = '';
+    document.getElementById('postContent').value = '';
+  }
+}
+
+function renderPosts() {
+  const container = document.getElementById('posts');
+  let posts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+  container.innerHTML = '';
+  posts.forEach(post => {
+    container.innerHTML += `<div class="post"><h3>${post.title}</h3><small>${post.date}</small><p>${post.content}</p></div>`;
+  });
 }
 
 renderPosts();
